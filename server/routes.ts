@@ -128,6 +128,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(intent);
     } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === "Intent not found") {
+          return res.status(404).json({ error: "Intent not found" });
+        }
+        if (error.message === "Intent has expired") {
+          return res.status(410).json({ error: "Intent has expired" });
+        }
+        if (error.message === "Already joined") {
+          return res.status(400).json({ error: "Already joined this intent" });
+        }
+      }
       res.status(500).json({ error: "Internal server error" });
     }
   });

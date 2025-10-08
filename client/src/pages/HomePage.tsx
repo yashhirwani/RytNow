@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { IntentCard } from "@/components/IntentCard";
 import { BottomNav } from "@/components/BottomNav";
 import { FloatingActionButton } from "@/components/FloatingActionButton";
@@ -6,72 +6,93 @@ import { CreateIntentDialog } from "@/components/CreateIntentDialog";
 import { FilterBar } from "@/components/FilterBar";
 import { LiveIndicator } from "@/components/LiveIndicator";
 import { Search } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { socket } from "@/lib/socket";
+import { useToast } from "@/hooks/use-toast";
 import type { IntentCategory } from "@/components/IntentCard";
+
+interface Intent {
+  id: string;
+  userId: string;
+  title: string;
+  category: IntentCategory;
+  location: string;
+  time: string;
+  createdAt: string;
+  expiresAt: string;
+  participantCount: number;
+  joinedUserIds: string[];
+}
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<"home" | "create" | "profile">("home");
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<IntentCategory | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
-  const mockIntents = [
-    {
-      id: "1",
-      title: "Anyone up for badminton in 30 min at XYZ court?",
-      location: "XYZ Sports Complex, Ghatkopar",
-      time: "in 30 min",
-      category: "sports" as IntentCategory,
-      createdBy: { name: "Alex", avatar: "" },
-      participants: [
-        { name: "Sarah", avatar: "" },
-        { name: "Mike", avatar: "" },
-      ],
-      minutesRemaining: 45,
-    },
-    {
-      id: "2",
-      title: "Stuck in rain near Ghatkopar — anyone sharing Uber?",
-      location: "Ghatkopar Station",
-      time: "in 15 min",
-      category: "travel" as IntentCategory,
-      createdBy: { name: "Priya", avatar: "" },
-      participants: [],
-      minutesRemaining: 12,
-    },
-    {
-      id: "3",
-      title: "Want to brainstorm AI ideas over coffee?",
-      location: "Starbucks, Phoenix Mall",
-      time: "in 45 min",
-      category: "hangout" as IntentCategory,
-      createdBy: { name: "Raj", avatar: "" },
-      participants: [{ name: "Maya", avatar: "" }],
-      minutesRemaining: 50,
-    },
-    {
-      id: "4",
-      title: "Study session for finals - Math & Physics",
-      location: "Central Library, Andheri",
-      time: "in 20 min",
-      category: "study" as IntentCategory,
-      createdBy: { name: "Neha", avatar: "" },
-      participants: [
-        { name: "Arjun", avatar: "" },
-        { name: "Divya", avatar: "" },
-        { name: "Karan", avatar: "" },
-      ],
-      minutesRemaining: 35,
-    },
-  ];
+  const { data: intents = [], refetch } = useQuery<Intent[]>({
+    queryKey: ["/api/intents"],
+  });
 
-  const filteredIntents = mockIntents.filter((intent) => {
-    const categoryMatch = selectedCategory === "all" || intent.category === selectedCategory;
-    const searchMatch =
+  const joinIntentMutation = useMutation({
+    mutationFn: async (intentId: string) => {
+      const res = await apiRequest("POST", `/api/intents/${intentId}/join`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/intents"] });
+      toast({
+        title: "Success",
+        description: "You've joined the intent!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to join intent",
+        variant: "destructive",
+      });
+    },
+  });
+
+  useEffect(() => {
+    socket.connect();
+
+    socket.on("intent:created", () => {
+      refetch();
+    });
+
+    socket.on("intent:updated", () => {
+      refetch();
+    });
+
+    socket.on("intents:refresh", () => {
+      refetch();
+    });
+
+    return () => {
+      socket.off("intent:created");
+      socket.off("intent:updated");
+      socket.off("intents:refresh");
+    };
+  }, [refetch]);
+
+  const filteredIntents = intents.filter((intent) => {
+    const matchesCategory = selectedCategory === "all" || intent.category === selectedCategory;
+    const matchesSearch =
       searchQuery === "" ||
       intent.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       intent.location.toLowerCase().includes(searchQuery.toLowerCase());
-    return categoryMatch && searchMatch;
+
+    return matchesCategory && matchesSearch;
   });
+
+  if (activeTab === "profile") {
+    const ProfilePage = require("./ProfilePage").default;
+    return <ProfilePage />;
+  }
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -98,15 +119,33 @@ export default function HomePage() {
         />
 
         <div className="space-y-4">
-          {filteredIntents.map((intent, index) => (
-            <div 
-              key={intent.id} 
-              className="animate-slide-up"
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              <IntentCard {...intent} />
-            </div>
-          ))}
+          {filteredIntents.map((intent, index) => {
+            const createdAt = new Date(intent.createdAt);
+            const expiresAt = new Date(intent.expiresAt);
+            const now = new Date();
+            const minutesRemaining = Math.max(0, Math.floor((expiresAt.getTime() - now.getTime()) / 60000));
+            const isExpiringSoon = minutesRemaining <= 15;
+
+            return (
+              <div 
+                key={intent.id} 
+                className="animate-slide-up"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <IntentCard
+                  id={intent.id}
+                  title={intent.title}
+                  category={intent.category}
+                  location={intent.location}
+                  time={intent.time}
+                  participantCount={intent.participantCount}
+                  minutesRemaining={minutesRemaining}
+                  isExpiringSoon={isExpiringSoon}
+                  onJoin={(id) => joinIntentMutation.mutate(id)}
+                />
+              </div>
+            );
+          })}
 
           {filteredIntents.length === 0 && (
             <div className="text-center py-12">
@@ -120,8 +159,11 @@ export default function HomePage() {
       </main>
 
       <FloatingActionButton onClick={() => setCreateDialogOpen(true)} pulse={false} />
+      <CreateIntentDialog 
+        open={createDialogOpen} 
+        onOpenChange={setCreateDialogOpen}
+      />
       <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
-      <CreateIntentDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
     </div>
   );
 }

@@ -76,9 +76,14 @@ export class DatabaseStorage implements IStorage {
       throw new Error("Intent not found");
     }
 
+    const now = new Date();
+    if (intent.expiresAt < now) {
+      throw new Error("Intent has expired");
+    }
+
     const joinedUserIds = intent.joinedUserIds || [];
     if (joinedUserIds.includes(userId)) {
-      return intent;
+      throw new Error("Already joined");
     }
 
     const [updatedIntent] = await db

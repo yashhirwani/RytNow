@@ -5,17 +5,14 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Dumbbell, BookOpen, Car, Coffee } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { IntentCategory } from "./IntentCard";
 
 interface CreateIntentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit?: (intent: {
-    title: string;
-    location: string;
-    time: string;
-    category: IntentCategory;
-  }) => void;
 }
 
 const categories: Array<{ value: IntentCategory; label: string; icon: any }> = [
@@ -31,23 +28,44 @@ const timeOptions = [
   { value: "60", label: "1 hour" },
 ];
 
-export function CreateIntentDialog({ open, onOpenChange, onSubmit }: CreateIntentDialogProps) {
+export function CreateIntentDialog({ open, onOpenChange }: CreateIntentDialogProps) {
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [selectedTime, setSelectedTime] = useState("30");
   const [selectedCategory, setSelectedCategory] = useState<IntentCategory>("sports");
+  const { toast } = useToast();
+
+  const createIntentMutation = useMutation({
+    mutationFn: async (data: { title: string; location: string; time: string; category: IntentCategory }) => {
+      const res = await apiRequest("POST", "/api/intents", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/intents"] });
+      toast({
+        title: "Success",
+        description: "Intent broadcasted successfully!",
+      });
+      onOpenChange(false);
+      setTitle("");
+      setLocation("");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create intent",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleSubmit = () => {
-    onSubmit?.({
+    createIntentMutation.mutate({
       title,
       location,
       time: `in ${selectedTime} min`,
       category: selectedCategory,
     });
-    console.log("Created intent:", { title, location, selectedTime, selectedCategory });
-    onOpenChange(false);
-    setTitle("");
-    setLocation("");
   };
 
   return (
@@ -65,6 +83,7 @@ export function CreateIntentDialog({ open, onOpenChange, onSubmit }: CreateInten
               placeholder="e.g., Play badminton at XYZ court"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              disabled={createIntentMutation.isPending}
               data-testid="input-intent-title"
             />
           </div>
@@ -79,6 +98,7 @@ export function CreateIntentDialog({ open, onOpenChange, onSubmit }: CreateInten
               placeholder="e.g., Ghatkopar Sports Complex"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
+              disabled={createIntentMutation.isPending}
               data-testid="input-intent-location"
             />
           </div>
@@ -114,6 +134,7 @@ export function CreateIntentDialog({ open, onOpenChange, onSubmit }: CreateInten
                     variant={selectedCategory === cat.value ? "default" : "outline"}
                     className="h-auto py-3 flex-col gap-2"
                     onClick={() => setSelectedCategory(cat.value)}
+                    disabled={createIntentMutation.isPending}
                     data-testid={`button-category-${cat.value}`}
                   >
                     <Icon className="w-5 h-5" />
@@ -128,10 +149,10 @@ export function CreateIntentDialog({ open, onOpenChange, onSubmit }: CreateInten
             className="w-full"
             size="lg"
             onClick={handleSubmit}
-            disabled={!title || !location}
+            disabled={!title || !location || createIntentMutation.isPending}
             data-testid="button-broadcast-intent"
           >
-            Broadcast Intent
+            {createIntentMutation.isPending ? "Broadcasting..." : "Broadcast Intent"}
           </Button>
         </div>
       </DialogContent>

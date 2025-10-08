@@ -4,27 +4,56 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
 import heroImage from "@assets/generated_images/Spontaneous_activities_hero_image_1e457537.png";
 
-interface AuthPageProps {
-  onAuth: (data: { email: string; password: string; name?: string }) => void;
-}
-
-export default function AuthPage({ onAuth }: AuthPageProps) {
+export default function AuthPage() {
+  const { login, signup } = useAuth();
+  const { toast } = useToast();
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [signupName, setSignupName] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = () => {
-    onAuth({ email: loginEmail, password: loginPassword });
-    console.log("Login:", { loginEmail, loginPassword });
+  const handleLogin = async () => {
+    setIsLoading(true);
+    try {
+      await login(loginEmail, loginPassword);
+      toast({
+        title: "Success",
+        description: "Logged in successfully!",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Login failed",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSignup = () => {
-    onAuth({ email: signupEmail, password: signupPassword, name: signupName });
-    console.log("Signup:", { signupName, signupEmail, signupPassword });
+  const handleSignup = async () => {
+    setIsLoading(true);
+    try {
+      await signup(signupEmail, signupPassword, signupName);
+      toast({
+        title: "Success",
+        description: "Account created successfully!",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Signup failed",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -67,6 +96,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   placeholder="you@example.com"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
+                  disabled={isLoading}
                   data-testid="input-login-email"
                 />
               </div>
@@ -79,6 +109,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   placeholder="••••••••"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
+                  disabled={isLoading}
                   data-testid="input-login-password"
                 />
               </div>
@@ -87,10 +118,10 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                 className="w-full"
                 size="lg"
                 onClick={handleLogin}
-                disabled={!loginEmail || !loginPassword}
+                disabled={!loginEmail || !loginPassword || isLoading}
                 data-testid="button-login"
               >
-                Login
+                {isLoading ? "Logging in..." : "Login"}
               </Button>
             </TabsContent>
 
@@ -102,6 +133,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   placeholder="Your name"
                   value={signupName}
                   onChange={(e) => setSignupName(e.target.value)}
+                  disabled={isLoading}
                   data-testid="input-signup-name"
                 />
               </div>
@@ -114,6 +146,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   placeholder="you@example.com"
                   value={signupEmail}
                   onChange={(e) => setSignupEmail(e.target.value)}
+                  disabled={isLoading}
                   data-testid="input-signup-email"
                 />
               </div>
@@ -126,6 +159,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                   placeholder="••••••••"
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
+                  disabled={isLoading}
                   data-testid="input-signup-password"
                 />
               </div>
@@ -134,10 +168,10 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
                 className="w-full"
                 size="lg"
                 onClick={handleSignup}
-                disabled={!signupName || !signupEmail || !signupPassword}
+                disabled={!signupName || !signupEmail || !signupPassword || isLoading}
                 data-testid="button-signup"
               >
-                Sign Up
+                {isLoading ? "Creating account..." : "Sign Up"}
               </Button>
             </TabsContent>
           </Tabs>

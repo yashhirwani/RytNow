@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Clock, Users } from "lucide-react";
 import { useState } from "react";
 
@@ -13,15 +12,9 @@ interface IntentCardProps {
   location: string;
   time: string;
   category: IntentCategory;
-  createdBy: {
-    name: string;
-    avatar?: string;
-  };
-  participants: Array<{
-    name: string;
-    avatar?: string;
-  }>;
+  participantCount: number;
   minutesRemaining: number;
+  isExpiringSoon: boolean;
   onJoin?: (id: string) => void;
   joined?: boolean;
 }
@@ -46,14 +39,13 @@ export function IntentCard({
   location,
   time,
   category,
-  createdBy,
-  participants,
+  participantCount,
   minutesRemaining,
+  isExpiringSoon,
   onJoin,
   joined = false,
 }: IntentCardProps) {
   const [isJoined, setIsJoined] = useState(joined);
-  const isExpiringSoon = minutesRemaining <= 15;
   const progressPercentage = (minutesRemaining / 60) * 100;
 
   const handleJoin = () => {
@@ -117,23 +109,9 @@ export function IntentCard({
         <div className="flex items-center justify-between pt-2">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-muted-foreground" />
-            <div className="flex -space-x-2">
-              <Avatar className="w-6 h-6 border-2 border-background">
-                <AvatarImage src={createdBy.avatar} />
-                <AvatarFallback className="text-xs">{createdBy.name[0]}</AvatarFallback>
-              </Avatar>
-              {participants.slice(0, 2).map((p, i) => (
-                <Avatar key={i} className="w-6 h-6 border-2 border-background">
-                  <AvatarImage src={p.avatar} />
-                  <AvatarFallback className="text-xs">{p.name[0]}</AvatarFallback>
-                </Avatar>
-              ))}
-              {participants.length > 2 && (
-                <div className="w-6 h-6 rounded-full bg-muted border-2 border-background flex items-center justify-center text-xs">
-                  +{participants.length - 2}
-                </div>
-              )}
-            </div>
+            <span className="text-sm text-muted-foreground" data-testid={`text-participants-${id}`}>
+              {participantCount} joined
+            </span>
           </div>
 
           <Button
