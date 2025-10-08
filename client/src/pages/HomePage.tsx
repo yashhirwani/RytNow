@@ -5,6 +5,7 @@ import { FloatingActionButton } from "@/components/FloatingActionButton";
 import { CreateIntentDialog } from "@/components/CreateIntentDialog";
 import { FilterBar } from "@/components/FilterBar";
 import { LiveIndicator } from "@/components/LiveIndicator";
+import { Search } from "lucide-react";
 import type { IntentCategory } from "@/components/IntentCard";
 
 export default function HomePage() {
@@ -74,10 +75,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-lg border-b p-4">
+      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-lg border-b p-4 shadow-sm">
         <div className="max-w-md mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg">
+              <span className="text-primary-foreground font-bold text-lg">R</span>
+            </div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent" style={{ fontFamily: "DM Sans, sans-serif" }}>
               RytNow
             </h1>
           </div>
@@ -93,14 +97,23 @@ export default function HomePage() {
           onSearchChange={setSearchQuery}
         />
 
-        <div className="space-y-4 animate-slide-up">
-          {filteredIntents.map((intent) => (
-            <IntentCard key={intent.id} {...intent} />
+        <div className="space-y-4">
+          {filteredIntents.map((intent, index) => (
+            <div 
+              key={intent.id} 
+              className="animate-slide-up"
+              style={{ animationDelay: `${index * 50}ms` }}
+            >
+              <IntentCard {...intent} />
+            </div>
           ))}
 
           {filteredIntents.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <p>No intents found. Try changing your filters!</p>
+            <div className="text-center py-12">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                <Search className="w-8 h-8 text-primary/40" />
+              </div>
+              <p className="text-muted-foreground">No intents found. Try changing your filters!</p>
             </div>
           )}
         </div>

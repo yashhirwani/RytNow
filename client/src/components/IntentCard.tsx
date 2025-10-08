@@ -64,14 +64,16 @@ export function IntentCard({
 
   return (
     <Card
-      className={`relative p-5 overflow-visible hover-elevate transition-all duration-300 ${
-        isExpiringSoon ? "ring-2 ring-warning animate-pulse-glow" : ""
+      className={`relative p-6 overflow-visible hover-elevate transition-all duration-300 shadow-lg hover:shadow-xl ${
+        isExpiringSoon ? "ring-2 ring-warning/50 shadow-warning/20" : ""
       } ${isJoined ? "opacity-75" : ""}`}
       data-testid={`card-intent-${id}`}
     >
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent rounded-lg pointer-events-none" />
+      
       <Badge
         variant="outline"
-        className={`absolute -top-2 -left-2 ${categoryColors[category]} font-semibold`}
+        className={`absolute -top-2.5 -left-2.5 ${categoryColors[category]} font-semibold shadow-md backdrop-blur-sm bg-background/80`}
         data-testid={`badge-category-${id}`}
       >
         {categoryLabels[category]}
@@ -79,15 +81,15 @@ export function IntentCard({
 
       <Badge
         variant="secondary"
-        className="absolute -top-2 -right-2 text-xs"
+        className="absolute -top-2.5 -right-2.5 text-xs shadow-md"
         data-testid={`badge-time-${id}`}
       >
         <Clock className="w-3 h-3 mr-1" />
         {minutesRemaining}m left
       </Badge>
 
-      <div className="mt-3 space-y-3">
-        <h3 className="font-bold text-lg line-clamp-2" data-testid={`text-title-${id}`}>
+      <div className="relative mt-4 space-y-3">
+        <h3 className="font-bold text-lg line-clamp-2 bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text" data-testid={`text-title-${id}`}>
           {title}
         </h3>
 
@@ -101,11 +103,13 @@ export function IntentCard({
           <span data-testid={`text-time-${id}`}>{time}</span>
         </div>
 
-        <div className="relative h-1 bg-muted rounded-full overflow-hidden">
+        <div className="relative h-1.5 bg-muted/50 rounded-full overflow-hidden">
           <div
             className={`absolute h-full ${
-              isExpiringSoon ? "bg-warning" : "bg-primary"
-            } transition-all duration-500`}
+              isExpiringSoon 
+                ? "bg-gradient-to-r from-warning to-warning/70" 
+                : "bg-gradient-to-r from-primary via-primary/90 to-primary/70"
+            } transition-all duration-500 shadow-sm`}
             style={{ width: `${progressPercentage}%` }}
           />
         </div>

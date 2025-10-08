@@ -15,12 +15,15 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ name, avatar, interests, stats }: ProfileHeaderProps) {
   return (
-    <Card className="p-6">
+    <Card className="p-6 shadow-lg bg-gradient-to-br from-card to-card/50">
       <div className="flex flex-col items-center text-center space-y-4">
-        <Avatar className="w-24 h-24 border-4 border-primary">
-          <AvatarImage src={avatar} />
-          <AvatarFallback className="text-2xl">{name[0]}</AvatarFallback>
-        </Avatar>
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/40 rounded-full blur-xl opacity-50" />
+          <Avatar className="relative w-24 h-24 border-4 border-primary shadow-xl">
+            <AvatarImage src={avatar} />
+            <AvatarFallback className="text-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground">{name[0]}</AvatarFallback>
+          </Avatar>
+        </div>
 
         <div>
           <h2 className="text-2xl font-bold" data-testid="text-profile-name">{name}</h2>

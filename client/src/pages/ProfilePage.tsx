@@ -37,9 +37,9 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-lg border-b p-4">
+      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-lg border-b p-4 shadow-sm">
         <div className="max-w-md mx-auto">
-          <h1 className="text-2xl font-bold" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent" style={{ fontFamily: "DM Sans, sans-serif" }}>
             Profile
           </h1>
         </div>
@@ -61,7 +61,7 @@ export default function ProfilePage() {
           <h2 className="text-lg font-semibold">Recent Activity</h2>
 
           {mockHistory.map((item) => (
-            <Card key={item.id} className="p-4 hover-elevate" data-testid={`card-history-${item.id}`}>
+            <Card key={item.id} className="p-4 hover-elevate shadow-md transition-all" data-testid={`card-history-${item.id}`}>
               <div className="space-y-2">
                 <div className="flex items-start justify-between">
                   <h3 className="font-semibold line-clamp-1" data-testid={`text-history-title-${item.id}`}>

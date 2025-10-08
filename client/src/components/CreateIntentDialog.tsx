@@ -52,9 +52,9 @@ export function CreateIntentDialog({ open, onOpenChange, onSubmit }: CreateInten
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" data-testid="dialog-create-intent">
+      <DialogContent className="max-w-md border-primary/20 shadow-2xl" data-testid="dialog-create-intent">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Create Intent</DialogTitle>
+          <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">Create Intent</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 py-4">

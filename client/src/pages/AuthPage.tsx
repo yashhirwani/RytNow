@@ -40,15 +40,18 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70" />
       </div>
 
-      <div className="relative z-10 w-full max-w-md space-y-6">
-        <div className="text-center space-y-2 text-white">
-          <h1 className="text-4xl font-bold tracking-tight" style={{ fontFamily: "DM Sans, sans-serif" }}>
+      <div className="relative z-10 w-full max-w-md space-y-8">
+        <div className="text-center space-y-3 text-white">
+          <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-white to-white/80 bg-clip-text text-transparent" style={{ fontFamily: "DM Sans, sans-serif" }}>
             RytNow
           </h1>
-          <p className="text-lg opacity-90">Find Your Tribe, Right Now</p>
+          <p className="text-xl font-medium opacity-95 bg-gradient-to-r from-white/90 to-white/70 bg-clip-text text-transparent">Find Your Tribe, Right Now</p>
+          <div className="flex items-center justify-center gap-2 pt-2">
+            <div className="h-1 w-12 bg-gradient-to-r from-transparent via-primary to-transparent rounded-full" />
+          </div>
         </div>
 
-        <Card className="backdrop-blur-xl bg-card/95 p-6">
+        <Card className="backdrop-blur-xl bg-card/95 p-6 shadow-2xl border-primary/20">
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login" data-testid="tab-login">Login</TabsTrigger>

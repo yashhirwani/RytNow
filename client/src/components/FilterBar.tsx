@@ -32,7 +32,7 @@ export function FilterBar({
           placeholder="Search location or activity..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9"
+          className="pl-9 shadow-sm focus:shadow-md transition-shadow"
           data-testid="input-search"
         />
       </div>
