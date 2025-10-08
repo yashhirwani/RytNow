@@ -1,0 +1,130 @@
+You are a full-stack Replit AI developer.
+Build me a **MERN stack version** of an app called **“RytNow – A Real-Time Intent Broadcasting App.”**
+
+---
+
+### 🎯 Objective
+
+Create a **real-time, mobile-style web app** that allows users to instantly broadcast what they want to do *right now* (e.g., play football, share a ride, study, jam, hang out) and discover others nearby with the same intent.
+
+The app should **look and feel like a mobile app**, but run entirely in **VS Code or browser preview** (not Android Studio).
+
+---
+
+### 🧠 Core Concept
+
+Users broadcast short-lived “intents” (e.g., “Anyone up for badminton in 30 min at XYZ court?”).
+These intents automatically expire after 1 hour.
+Others nearby can instantly see and react to them without any chat — just tap “I’m in.”
+
+---
+
+### ⚙️ Requirements
+
+#### 🧩 Tech Stack
+
+* **Frontend:** React.js with TailwindCSS or Material UI (your choice)
+* **Backend:** Node.js + Express.js
+* **Database:** MongoDB (via Mongoose)
+* **Real-time Communication:** Socket.IO or WebSocket
+* **Authentication:** JWT-based login/signup system
+* **Environment:** Should run smoothly in **VS Code live preview** or a browser — not on Android Studio
+
+---
+
+### 📱 UI/UX Design
+
+* Mobile-first layout (single column)
+* Bottom navigation bar (Home, Create, Profile)
+* Floating Action Button (FAB) for “Create Intent”
+* Rounded cards for displaying active intents
+* Responsive design for all screen sizes
+* Smooth transitions and minimalistic design
+
+---
+
+### 🚀 Core Features
+
+1. **Authentication**
+
+   * User login/signup using email and password
+   * JWT session management
+   * Profile with name, photo, and interests
+
+2. **Create Intent**
+
+   * User can post an intent with:
+
+     * Title (what they want to do)
+     * Manual location input
+     * Time (e.g., “in 20 min”)
+   * Intent expires automatically after 1 hour
+
+3. **Live Intent Feed**
+
+   * Real-time updates using Socket.IO
+   * Auto-refresh feed (no page reloads)
+   * Filter by location or activity type
+
+4. **Quick Match / Interest**
+
+   * Users can tap “I’m in” to join an intent
+   * No chat feature required — instant connection only
+
+5. **Location Simulation**
+
+   * Allow users to set or simulate their current location manually
+   * Use mock data instead of GPS
+
+6. **Profile Management**
+
+   * View and edit profile
+   * View created intents and participation history
+
+---
+
+### 🗺 Example Intents
+
+* “Anyone up for badminton in 30 min at XYZ court?”
+* “Stuck in rain near Ghatkopar — anyone sharing Uber?”
+* “Want to brainstorm AI ideas over coffee?”
+* “Down to jam with guitar for 15 min.”
+
+---
+
+### 🧰 Development Notes
+
+* Must be **fully functional in the browser**
+* Provide clear setup commands:
+
+  * `npm install`
+  * `npm run server` for backend
+  * `npm start` for frontend
+* Use `.env` for database and JWT secrets
+* Include a simple `README.md` with run instructions
+
+---
+
+### 🧾 Deliverables
+
+* Complete working **MERN stack project**
+* Mobile-style web interface running in VS Code or browser
+* Real-time functionality using Socket.IO
+* Authentication and expiry logic working
+* Clear documentation and setup guide
+
+---
+
+### ✨ Optional Enhancements (if possible)
+
+* Intent categories (Sports, Study, Travel, Hangout)
+* Emoji reactions
+* Dark/light mode toggle
+* Notification sound when a nearby intent appears
+
+---
+
+**Summary:**
+Build **RytNow**, a fast, spontaneous, real-time intent app where users can instantly find others who want to do the same thing nearby. The goal is a mobile-style experience that works entirely in the browser using MERN stack.
+
+---
