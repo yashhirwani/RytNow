@@ -1,16 +1,16 @@
-import jwt from "jsonwebtoken";
+﻿import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { Request, Response, NextFunction } from "express";
 
-if (!process.env.SESSION_SECRET) {
-  throw new Error("SESSION_SECRET environment variable must be set");
-}
-
-const JWT_SECRET = process.env.SESSION_SECRET;
+const JWT_SECRET = process.env.JWT_SECRET || "rytsecret";
 
 export interface JWTPayload {
   userId: string;
   email: string;
+}
+
+export interface AuthRequest extends Request {
+  user?: JWTPayload;
 }
 
 export function generateToken(payload: JWTPayload): string {
@@ -22,26 +22,43 @@ export function verifyToken(token: string): JWTPayload {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 10);
+  const saltRounds = 10;
+  return bcrypt.hash(password, saltRounds);
 }
 
 export async function comparePassword(password: string, hash: string): Promise<boolean> {
   return bcrypt.compare(password, hash);
 }
 
-export function authenticateToken(req: Request, res: Response, next: NextFunction) {
-  const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(" ")[1];
+export function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) {
-    return res.status(401).json({ error: "No token provided" });
+    return res.status(401).json({ message: 'Access token required' });
   }
 
   try {
     const decoded = verifyToken(token);
-    (req as any).user = decoded;
+    req.user = decoded;
     next();
   } catch (error) {
-    return res.status(403).json({ error: "Invalid token" });
+    return res.status(403).json({ message: 'Invalid or expired token' });
   }
+}
+
+export function optionalAuth(req: AuthRequest, res: Response, next: NextFunction) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (token) {
+    try {
+      const decoded = verifyToken(token);
+      req.user = decoded;
+    } catch (error) {
+      // Token is invalid, but we continue without authentication
+    }
+  }
+  
+  next();
 }

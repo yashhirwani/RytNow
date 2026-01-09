@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RytNow</string>
+    <string name="title_activity_main">RytNow</string>
+    <string name="package_name">com.rytnow.app</string>
+    <string name="custom_url_scheme">com.rytnow.app</string>
+</resources>

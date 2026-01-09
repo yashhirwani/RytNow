@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Smooth theme transitions */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Prevent transition on theme system initialization */
+.theme-transition-disabled * {
+  transition: none !important;
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .10);
@@ -123,30 +133,30 @@
 }
 
 .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(255,255,255, .12);
+  --badge-outline: rgba(255,255,255, .08);
 
-  --opaque-button-border-intensity: 9;  /* In terms of percentages */
+  --opaque-button-border-intensity: 12;  /* In terms of percentages */
 
   /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-1: rgba(255,255,255, .05);
+  --elevate-2: rgba(255,255,255, .10);
 
-  --background: 240 10% 8%;
+  --background: 240 10% 4%;
 
-  --foreground: 0 0% 98%;
+  --foreground: 0 0% 95%;
 
-  --border: 240 8% 18%;
+  --border: 240 8% 15%;
 
-  --card: 240 8% 12%;
+  --card: 240 8% 8%;
 
-  --card-foreground: 0 0% 98%;
+  --card-foreground: 0 0% 95%;
 
-  --card-border: 240 8% 16%;
+  --card-border: 240 8% 12%;
 
-  --sidebar: 240 8% 14%;
+  --sidebar: 240 8% 10%;
 
-  --sidebar-foreground: 0 0% 98%;
+  --sidebar-foreground: 0 0% 95%;
 
   --sidebar-border: 240 8% 20%;
 
@@ -160,34 +170,34 @@
 
   --sidebar-ring: 280 85% 58%;
 
-  --popover: 240 8% 16%;
+  --popover: 240 8% 12%;
 
-  --popover-foreground: 0 0% 98%;
+  --popover-foreground: 0 0% 95%;
 
-  --popover-border: 240 8% 22%;
+  --popover-border: 240 8% 18%;
 
-  --primary: 280 85% 58%;
+  --primary: 280 85% 65%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 6% 20%;
+  --secondary: 240 6% 16%;
 
-  --secondary-foreground: 0 0% 98%;
+  --secondary-foreground: 0 0% 95%;
 
-  --muted: 240 6% 18%;
+  --muted: 240 6% 14%;
 
-  --muted-foreground: 240 5% 65%;
+  --muted-foreground: 240 5% 70%;
 
-  --accent: 240 8% 20%;
+  --accent: 240 8% 16%;
 
-  --accent-foreground: 0 0% 98%;
+  --accent-foreground: 0 0% 95%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 84% 65%;
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 240 8% 35%;
-  --ring: 280 85% 58%;
+  --input: 240 8% 20%;
+  --ring: 280 85% 65%;
   --chart-1: 280 90% 68%;
   --chart-2: 142 76% 55%;
   --chart-3: 210 100% 65%;
@@ -332,5 +342,119 @@
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
+  }
+}
+
+/* Mobile-specific styles for APK optimization */
+@media (max-width: 768px) {
+  /* Ensure proper mobile scaling */
+  html {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+  }
+  
+  /* Improve touch targets */
+  button, .cursor-pointer, .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  
+  /* Better mobile spacing */
+  .mobile-padding {
+    padding: 1rem;
+  }
+  
+  /* Smoother animations on mobile */
+  * {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* APK-specific styles for Capacitor */
+@media (max-width: 480px) {
+  /* Better card styling for small screens */
+  .card {
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Improved button styling */
+  .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+  }
+  
+  /* Better navigation */
+  .bottom-nav {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.8);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  
+  .dark .bottom-nav {
+    background: rgba(0, 0, 0, 0.8);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Improved shadows and depth */
+  .shadow-elevated {
+    box-shadow: 
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+  
+  /* Better typography */
+  .text-title {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  
+  /* Improved status bar area */
+  .status-bar-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  /* Better scroll behavior */
+  .scroll-smooth {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Enhanced gradients for mobile */
+  .mobile-gradient {
+    background: linear-gradient(135deg, 
+      rgba(139, 92, 246, 0.1) 0%, 
+      rgba(168, 85, 247, 0.1) 50%, 
+      rgba(236, 72, 153, 0.1) 100%);
+  }
+  
+  /* Better input styling */
+  input, textarea {
+    font-size: 16px; /* Prevents zoom on iOS */
+    border-radius: 12px;
+  }
+  
+  /* Improved focus states */
+  input:focus, button:focus, select:focus {
+    outline: 2px solid rgba(139, 92, 246, 0.5);
+    outline-offset: 2px;
+  }
+  
+  /* Better spacing for cards */
+  .card-mobile {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
   }
 }

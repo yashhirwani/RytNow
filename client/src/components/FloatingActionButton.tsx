@@ -8,7 +8,7 @@ interface FloatingActionButtonProps {
 
 export function FloatingActionButton({ onClick, pulse = false }: FloatingActionButtonProps) {
   return (
-    <div className="fixed bottom-20 right-4 z-40">
+    <div className="relative">
       <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/60 rounded-full blur-2xl opacity-50" />
       <Button
         size="icon"

@@ -1,0 +1,59 @@
+{
+  "name": "RytNow - Real-Time Intent Broadcasting",
+  "short_name": "RytNow",
+  "description": "Connect instantly with people who want to do what you want to do, right now.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#9333ea",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512x512.png", 
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "categories": ["social", "lifestyle"],
+  "shortcuts": [
+    {
+      "name": "Create Intent",
+      "short_name": "Create",
+      "description": "Create a new intent quickly",
+      "url": "/create",
+      "icons": [
+        {
+          "src": "/icon-create.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "View Groups",
+      "short_name": "Groups", 
+      "description": "View your groups",
+      "url": "/groups",
+      "icons": [
+        {
+          "src": "/icon-groups.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}

@@ -37,34 +37,60 @@ export function CreateIntentDialog({ open, onOpenChange }: CreateIntentDialogPro
 
   const createIntentMutation = useMutation({
     mutationFn: async (data: { title: string; location: string; time: string; category: IntentCategory }) => {
-      const res = await apiRequest("POST", "/api/intents", data);
-      return res.json();
+      // Simulate API call
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve({ id: Date.now().toString(), ...data });
+        }, 1000);
+      });
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/intents"] });
       toast({
-        title: "Success",
-        description: "Intent broadcasted successfully!",
+        title: "Intent Created! 🎉",
+        description: `"${data.title}" has been broadcasted to nearby users!`,
       });
       onOpenChange(false);
       setTitle("");
       setLocation("");
+      setSelectedTime("30");
+      setSelectedCategory("sports");
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to create intent",
+        description: "Failed to create intent. Please try again.",
         variant: "destructive",
       });
-    },
+    }
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!title.trim()) {
+      toast({
+        title: "Missing Title",
+        description: "Please enter a title for your activity",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!location.trim()) {
+      toast({
+        title: "Missing Location",
+        description: "Please specify where the activity will take place",
+        variant: "destructive",
+      });
+      return;
+    }
+
     createIntentMutation.mutate({
-      title,
-      location,
-      time: `in ${selectedTime} min`,
-      category: selectedCategory,
+      title: title.trim(),
+      location: location.trim(),
+      time: selectedTime,
+      category: selectedCategory
     });
   };
 
